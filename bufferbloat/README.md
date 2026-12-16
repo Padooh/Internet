@@ -184,9 +184,33 @@ Wifi Pro (details in a later guide):
 
 ## Results log
 
-| Date | Device | Wired / Wi-Fi | Down grade | Up grade | Notes |
-| --- | --- | --- | --- | --- | --- |
-| TBD | | | | | |
+| Date | Device | Wired / Wi-Fi | Grade | Idle ms | Download rise | Upload rise | Speeds (Mbps) | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 | Laptop, office | Wi-Fi | C | | | | | Same spot as the next run |
+| 2026-12-15 | Laptop, office | Wi-Fi | A+ | | | | | Back-to-back with the C run |
+| 2026-12-15 6:11 PM | Laptop on the living-room Nest's LAN port | Wired | C | 25 | +21 | **+109** | 895 down / 936 up | Upload median 132 ms, 95th percentile 172 ms |
+
+**What this shows:** download is fine (about an A). **Upload is bloated**:
+latency goes from about 24 ms to about 132 ms while something uploads at
+full speed. Calls and games will lag whenever a device is uploading heavily
+(cloud backup, photo sync, OneDrive or Google Drive, sending big files,
+video uploads). The office Wi-Fi also varies a lot between runs.
+
+### Next steps for this home
+
+1. **Free, right now:** cap upload speed in the apps that upload a lot.
+   OneDrive, Google Drive, Dropbox, Google Photos and most backup tools have
+   an upload limit setting. Even 200 Mbps leaves plenty of room. This avoids
+   the bloat without new hardware but doesn't fix it for everything.
+2. **Real fix:** an SQM router between Sonic's fiber box and the
+   living-room Nest, shaping **upload only** to about 850 Mbps (90% of the
+   936 measured). Shaping one direction needs less CPU than both.
+   **(guess)** A GL.iNet Flint 2 (OpenWrt) is a common pick, but reports of
+   CAKE close to 1 Gbps on it are mixed. Check before buying, and keep the
+   receipt.
+3. **Alternative:** replace the Nest mesh with one that has SQM built in
+   (eero, or UniFi with Smart Queues). This avoids double NAT but replaces
+   both units.
 
 ## Sources
 
