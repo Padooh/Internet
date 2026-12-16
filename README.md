@@ -21,9 +21,14 @@ Only Python 3.8+ and the system `ping` command are required. No pip packages.
 
 ## Setup on a Raspberry Pi
 
-1. **Plug the Pi into the router with a cable if you can.** A Pi on Wi-Fi
-   measures the Pi's Wi-Fi as much as your internet. (Either is useful, but
-   know which one you're measuring.)
+1. **Plug the Pi into the Nest router with a cable if you can.** A Pi on
+   Wi-Fi measures the Pi's Wi-Fi as much as your internet. (Either is useful,
+   but know which one you're measuring.)
+
+   **Which Pi:** the plan is 1 Gbps fiber, so use a **Raspberry Pi 4 or 5**
+   (gigabit Ethernet). A Pi 3B+ tops out around 300 Mbps and would make the
+   line look slower than it is. The same goes for an older PC with a
+   100 Mbps port or a USB 2 Ethernet adapter.
 2. Clone the repo:
    ```sh
    git clone https://github.com/Padooh/Internet.git ~/Internet
@@ -39,7 +44,8 @@ Only Python 3.8+ and the system `ping` command are required. No pip packages.
    sudo apt-get install speedtest
    ```
    Fallback: `sudo apt install speedtest-cli` (the older community tool).
-   The script picks whichever is installed.
+   The script picks whichever is installed. Prefer Ookla on a gigabit line:
+   the community tool often under-reports speeds above a few hundred Mbps.
 4. Try one run by hand:
    ```sh
    python3 netmon/netmon.py
@@ -50,7 +56,9 @@ Only Python 3.8+ and the system `ping` command are required. No pip packages.
    ./deploy/install-cron.sh
    ```
    Default: ping and packet loss every 5 minutes, a full speed test every hour,
-   chart rebuilt every 15 minutes. Edit the lines with `crontab -e` to change it.
+   chart rebuilt every 15 minutes with the Sonic 1 Gbps plan (1000 down,
+   1000 up) drawn as reference lines. Edit the lines with `crontab -e` to
+   change it.
 
 To view the chart, copy `data/report.html` to your laptop, or serve it from
 the Pi and open `http://<pi-address>:8000/report.html` on any device at home:
@@ -85,8 +93,12 @@ These defaults are guesses until we know more about your setup:
 
 * **Ping target `1.1.1.1`.** Any reliable host works; some people also add
   their ISP's DNS server.
-* **Hourly speed tests.** Each test moves a few hundred MB on a fast line.
-  On a capped plan, test every 3–6 hours instead.
+* **Hourly speed tests.** On gigabit each test moves roughly 1–2 GB, so
+  about 25–50 GB a day. Sonic advertises no data cap, so this should be fine;
+  drop to every 3 hours if you'd rather keep it light.
+* **Plan speed 1000/1000 Mbps** (from the network inventory; upload is
+  marked as a guess there). Change `--plan-down` / `--plan-up` in the cron
+  line if it's different.
 * **20 pings per run.** Enough to see loss of about 5% and up in one run;
   rare loss shows up in the averages over a day.
 

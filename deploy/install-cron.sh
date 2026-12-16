@@ -10,7 +10,7 @@ crontab -l 2>/dev/null | grep -v '# netmon$' > "$TMP" || true
 cat >> "$TMP" <<CRON
 */5 * * * *  cd "$DIR" && "$PY" netmon/netmon.py --latency-only --quiet >> data/netmon.log 2>&1 # netmon
 2 * * * *    cd "$DIR" && "$PY" netmon/netmon.py --quiet >> data/netmon.log 2>&1 # netmon
-*/15 * * * * cd "$DIR" && "$PY" netmon/chart.py >> data/netmon.log 2>&1 # netmon
+*/15 * * * * cd "$DIR" && "$PY" netmon/chart.py --plan-down 1000 --plan-up 1000 >> data/netmon.log 2>&1 # netmon
 CRON
 crontab "$TMP"
 rm -f "$TMP"
