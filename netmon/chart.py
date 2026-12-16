@@ -39,6 +39,7 @@ def load_rows(path: Path) -> list[dict]:
                 except ValueError:
                     out[k] = None
             out["error"] = r.get("error", "")
+            out["conn"] = r.get("connection", "")
             rows.append(out)
     rows.sort(key=lambda r: r["t"])
     return rows

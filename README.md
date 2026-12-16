@@ -15,6 +15,7 @@ house.
 | `netmon/netmon.py` | Runs one measurement and appends a row to `data/results.csv` |
 | `netmon/chart.py` | Builds `data/report.html` from the CSV (no internet or libraries needed to view it) |
 | `deploy/install-cron.sh` | Schedules both on Linux / Raspberry Pi / macOS |
+| `deploy/install-macos.sh` | Same for a Mac, using launchd (catches up after sleep) |
 | `deploy/windows-task.ps1` | Same for Windows Task Scheduler (untested so far) |
 
 Only Python 3.8+ and the system `ping` command are required. No pip packages.
@@ -66,11 +67,39 @@ the Pi and open `http://<pi-address>:8000/report.html` on any device at home:
 cd ~/Internet/data && python3 -m http.server 8000
 ```
 
+## Running it on a laptop instead
+
+A laptop that isn't always on works fine; you'll just have gaps while it's
+asleep or away. Three things to know:
+
+* **It measures Wi-Fi as well as Sonic.** On Wi-Fi, a slow result may be the
+  laptop's distance from the Nest rather than the line. Each row records
+  whether the laptop was on Wi-Fi or wired, and the router ping line still
+  separates "inside the house" from "Sonic". Plugging into the Nest now and
+  then gives a clean baseline.
+* **It only logs at home.** The installers pass `--home-gateway 192.168.86.1`
+  (guess: Nest WiFi's default router address), so runs at a café or office
+  are skipped instead of mixed in. Check yours: on a Mac,
+  `route -n get default | grep gateway`; on Windows, `ipconfig` and look for
+  Default Gateway. If it's different, set `NETMON_HOME_GATEWAY=<that IP>`
+  before installing.
+* **Use the installer for your system**, because both catch up on a missed
+  run after the laptop wakes up:
+  * Mac: `./deploy/install-macos.sh`. Clone the repo to your home folder
+    (for example `~/Internet`), not Desktop or Documents, which macOS blocks
+    for background jobs.
+  * Windows: in PowerShell, `.\deploy\windows-task.ps1` (untested so far).
+
+The hourly speed test briefly uses the full connection (around 15–30 s), so
+a video call at that moment may stutter, and a ping run that overlaps it will
+show higher latency.
+
 ## Options
 
 ```
 netmon.py [--latency-only] [--target 1.1.1.1] [--count 20]
-          [--gateway 192.168.1.1 | --no-gateway] [--server-id ID] [--csv PATH]
+          [--gateway 192.168.1.1 | --no-gateway] [--home-gateway IP]
+          [--server-id ID] [--csv PATH]
 chart.py  [--csv PATH] [--out PATH] [--plan-down 500] [--plan-up 50]
 ```
 

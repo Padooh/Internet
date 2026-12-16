@@ -42,6 +42,7 @@ COLUMNS = [
     "ping_ms",            # average round trip to ping_target
     "jitter_ms",          # mean difference between consecutive pings
     "packet_loss_pct",    # to ping_target
+    "connection",         # "wifi" or "wired" (best effort; blank if unknown)
     "gateway",            # your router's IP (auto-detected)
     "gateway_ping_ms",    # if this is high too, the problem is inside the house
     "gateway_loss_pct",
@@ -120,6 +121,50 @@ def detect_gateway() -> str | None:
     except OSError:
         pass
     return None
+
+
+def default_interface() -> str | None:
+    try:
+        if shutil.which("ip"):
+            out = subprocess.run(["ip", "route", "show", "default"],
+                                 capture_output=True, text=True).stdout
+            m = re.search(r"\bdev (\S+)", out)
+            return m.group(1) if m else None
+        if platform.system() == "Darwin":
+            out = subprocess.run(["route", "-n", "get", "default"],
+                                 capture_output=True, text=True).stdout
+            m = re.search(r"interface:\s*(\S+)", out)
+            return m.group(1) if m else None
+    except OSError:
+        pass
+    return None
+
+
+def detect_connection() -> str:
+    """Return "wifi" or "wired" for the link the default route uses, or ""."""
+    try:
+        if IS_WINDOWS:
+            out = subprocess.run(["netsh", "wlan", "show", "interfaces"],
+                                 capture_output=True, text=True).stdout
+            # GUESS: a connected Wi-Fi adapter means traffic goes over Wi-Fi.
+            # Wrong if Ethernet is also plugged in (Windows then prefers it).
+            if re.search(r"^\s*State\s*:\s*connected", out, re.I | re.M):
+                return "wifi"
+            return "wired"
+        iface = default_interface()
+        if not iface:
+            return ""
+        if platform.system() == "Darwin":
+            out = subprocess.run(["networksetup", "-listallhardwareports"],
+                                 capture_output=True, text=True).stdout
+            m = re.search(r"Hardware Port: (.+)\nDevice: " + re.escape(iface)
+                          + r"\b", out)
+            if m:
+                return "wifi" if "Wi-Fi" in m.group(1) or "AirPort" in m.group(1) else "wired"
+            return ""
+        return "wifi" if Path(f"/sys/class/net/{iface}/wireless").exists() else "wired"
+    except OSError:
+        return ""
 
 
 # --------------------------------------------------------------------------
@@ -222,7 +267,7 @@ def append_row(path: Path, row: dict) -> None:
         w.writerow({k: fmt(row.get(k)) for k in COLUMNS})
 
 
-def run(args) -> dict:
+def run(args) -> dict | None:
     row: dict = {
         "timestamp_utc": dt.datetime.now(dt.timezone.utc)
                            .replace(microsecond=0).isoformat(),
@@ -231,6 +276,12 @@ def run(args) -> dict:
     }
     errors = []
 
+    detected_gw = detect_gateway()
+    if args.home_gateway and detected_gw != args.home_gateway:
+        # Laptop is on another network (or offline): don't mix that in.
+        return None
+    row["connection"] = detect_connection()
+
     try:
         p = ping(args.target, args.count)
         row.update(ping_ms=p["avg"], jitter_ms=p["jitter"],
@@ -238,7 +289,7 @@ def run(args) -> dict:
     except RuntimeError as e:
         errors.append(str(e))
 
-    gw = args.gateway or (None if args.no_gateway else detect_gateway())
+    gw = args.gateway or (None if args.no_gateway else detected_gw)
     if gw:
         row["gateway"] = gw
         try:
@@ -257,7 +308,7 @@ def run(args) -> dict:
     return row
 
 
-def main(argv=None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--csv", type=Path,
                     default=Path(os.environ.get("NETMON_CSV", DEFAULT_CSV)),
@@ -272,12 +323,24 @@ def main(argv=None) -> int:
     ap.add_argument("--gateway", help="router IP (default: auto-detect)")
     ap.add_argument("--no-gateway", action="store_true",
                     help="don't ping the router")
+    ap.add_argument("--home-gateway",
+                    default=os.environ.get("NETMON_HOME_GATEWAY"),
+                    help="only log when the router has this IP, so a laptop "
+                         "doesn't record other networks (e.g. 192.168.86.1)")
     ap.add_argument("--server-id",
                     help="pin a speed test server id for comparable results")
     ap.add_argument("--quiet", action="store_true", help="don't print the row")
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
 
     row = run(args)
+    if row is None:
+        if not args.quiet:
+            print("Not on the home network; skipped.")
+        return 0
     append_row(args.csv, row)
     if not args.quiet:
         print(json.dumps({k: row.get(k) for k in COLUMNS if row.get(k) not in (None, "")},

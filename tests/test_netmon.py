@@ -70,6 +70,32 @@ class SpeedParsing(unittest.TestCase):
         self.assertEqual(r["isp"], "ExampleNet")
 
 
+class HomeNetwork(unittest.TestCase):
+    def setUp(self):
+        self._saved = (netmon.detect_gateway, netmon.detect_connection,
+                       netmon.ping)
+        netmon.detect_gateway = lambda: "10.0.0.1"
+        netmon.detect_connection = lambda: "wifi"
+        netmon.ping = lambda host, count: {"avg": 5.0, "jitter": 1.0,
+                                           "loss": 0.0}
+
+    def tearDown(self):
+        (netmon.detect_gateway, netmon.detect_connection,
+         netmon.ping) = self._saved
+
+    def args(self, *extra):
+        return netmon.build_parser().parse_args(["--latency-only", *extra])
+
+    def test_skips_other_network(self):
+        self.assertIsNone(netmon.run(self.args("--home-gateway", "192.168.86.1")))
+
+    def test_logs_at_home(self):
+        row = netmon.run(self.args("--home-gateway", "10.0.0.1"))
+        self.assertEqual(row["connection"], "wifi")
+        self.assertEqual(row["gateway"], "10.0.0.1")
+        self.assertEqual(row["ping_ms"], 5.0)
+
+
 class CsvRoundTrip(unittest.TestCase):
     def test_append_and_chart(self):
         with tempfile.TemporaryDirectory() as d:

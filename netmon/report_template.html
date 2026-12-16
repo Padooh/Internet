@@ -285,7 +285,7 @@ function drawPanel(name, data) {
       if (r[s.key] == null) { dots[i].setAttribute("visibility", "hidden"); return; }
       dots[i].setAttribute("cx", cx); dots[i].setAttribute("cy", y(r[s.key])); dots[i].setAttribute("visibility", "visible");
     });
-    tip.innerHTML = `<div style="margin-bottom:4px;color:var(--text-secondary)">${fmtTime(r.ts)}</div>` +
+    tip.innerHTML = `<div style="margin-bottom:4px;color:var(--text-secondary)">${fmtTime(r.ts)}${r.conn ? " · " + (r.conn === "wifi" ? "Wi-Fi" : "wired") : ""}</div>` +
       cfg.series.map(s => `<div class="row"><span class="sw" style="background:var(${s.color})"></span>${s.label}<span class="v">${fmtNum(r[s.key], cfg.digits)} ${cfg.unit}</span></div>`).join("") +
       (r.error ? `<div style="color:var(--warn);margin-top:4px;max-width:260px;white-space:normal">${r.error.replace(/</g, "&lt;")}</div>` : "");
     tip.style.display = "block";
@@ -316,9 +316,9 @@ function drawTiles(data) {
 
 function drawTable(data) {
   const cols = [["t", "Time"], ["download_mbps", "Down Mbps"], ["upload_mbps", "Up Mbps"], ["ping_ms", "Ping ms"], ["jitter_ms", "Jitter ms"],
-                ["packet_loss_pct", "Loss %"], ["gateway_ping_ms", "Router ms"], ["gateway_loss_pct", "Router loss %"], ["error", "Error"]];
+                ["packet_loss_pct", "Loss %"], ["gateway_ping_ms", "Router ms"], ["gateway_loss_pct", "Router loss %"], ["conn", "Link"], ["error", "Error"]];
   const body = [...data].reverse().map(r => "<tr>" + cols.map(([k]) =>
-    k === "t" ? `<td>${fmtTime(r.ts)}</td>` : k === "error" ? `<td class="err">${(r.error || "").replace(/</g, "&lt;")}</td>` : `<td>${fmtNum(r[k], k.endsWith("mbps") ? 0 : 1)}</td>`).join("") + "</tr>").join("");
+    k === "t" ? `<td>${fmtTime(r.ts)}</td>` : k === "conn" ? `<td>${r.conn === "wifi" ? "Wi-Fi" : r.conn === "wired" ? "Wired" : "–"}</td>` : k === "error" ? `<td class="err">${(r.error || "").replace(/</g, "&lt;")}</td>` : `<td>${fmtNum(r[k], k.endsWith("mbps") ? 0 : 1)}</td>`).join("") + "</tr>").join("");
   document.getElementById("table").innerHTML = `<table><thead><tr>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
