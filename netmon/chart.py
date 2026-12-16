@@ -46,6 +46,11 @@ def load_rows(path: Path) -> list[dict]:
 
 
 def main(argv=None) -> int:
+    if sys.stdout is None or sys.stderr is None:  # pythonw.exe on Windows
+        (ROOT / "data").mkdir(exist_ok=True)
+        f = open(ROOT / "data" / "netmon.log", "a", encoding="utf-8")
+        sys.stdout = sys.stdout or f
+        sys.stderr = sys.stderr or f
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--csv", type=Path, default=ROOT / "data" / "results.csv")
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "report.html")

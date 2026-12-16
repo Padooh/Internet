@@ -57,7 +57,20 @@ COLUMNS = [
 ]
 
 IS_WINDOWS = platform.system() == "Windows"
-TIME_RE = re.compile(r"time[=<]\s*([\d.]+)\s*ms", re.IGNORECASE)
+# On Windows, stop each ping/netsh/speedtest call from flashing a console
+# window when the scheduler runs us with pythonw.exe.
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0) if IS_WINDOWS else 0
+
+
+def _run(cmd, **kw):
+    if _NO_WINDOW:
+        kw.setdefault("creationflags", _NO_WINDOW)
+    return subprocess.run(cmd, **kw)
+
+
+# "time" plus common Windows translations (German, French, Spanish, ...).
+TIME_RE = re.compile(r"(?:time|zeit|temps|tiempo|tempo|tijd|tid)[=<]\s*([\d.,]+)\s*ms",
+                     re.IGNORECASE)
 
 
 # --------------------------------------------------------------------------
@@ -69,7 +82,7 @@ def parse_ping_output(output: str, sent: int) -> dict:
     Works on Linux, macOS and Windows output by reading each reply's
     `time=12.3 ms` (or `time<1ms`), so it doesn't depend on summary formats.
     """
-    times = [float(t) for t in TIME_RE.findall(output)]
+    times = [float(t.replace(",", ".")) for t in TIME_RE.findall(output)]
     received = len(times)
     loss = 100.0 * (sent - received) / sent if sent else None
     if received == 0:
@@ -88,7 +101,7 @@ def ping(host: str, count: int) -> dict:
         # -i 0.5 keeps 20 pings to ~10 s; non-root users may not go below 0.2.
         cmd = ["ping", "-c", str(count), "-i", "0.5", "-W", "1", host]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True,
+        proc = _run(cmd, capture_output=True, text=True,
                               timeout=count * 2 + 10)
     except FileNotFoundError:
         raise RuntimeError("`ping` command not found")
@@ -101,19 +114,19 @@ def detect_gateway() -> str | None:
     """Best-effort default-gateway lookup (Linux, macOS, Windows)."""
     try:
         if shutil.which("ip"):
-            out = subprocess.run(["ip", "route", "show", "default"],
+            out = _run(["ip", "route", "show", "default"],
                                  capture_output=True, text=True).stdout
             m = re.search(r"default via (\S+)", out)
             if m:
                 return m.group(1)
         if platform.system() == "Darwin":
-            out = subprocess.run(["route", "-n", "get", "default"],
+            out = _run(["route", "-n", "get", "default"],
                                  capture_output=True, text=True).stdout
             m = re.search(r"gateway:\s*(\S+)", out)
             if m:
                 return m.group(1)
         if IS_WINDOWS:
-            out = subprocess.run(["route", "print", "0.0.0.0"],
+            out = _run(["route", "print", "0.0.0.0"],
                                  capture_output=True, text=True).stdout
             m = re.search(r"0\.0\.0\.0\s+0\.0\.0\.0\s+(\d+\.\d+\.\d+\.\d+)", out)
             if m:
@@ -126,12 +139,12 @@ def detect_gateway() -> str | None:
 def default_interface() -> str | None:
     try:
         if shutil.which("ip"):
-            out = subprocess.run(["ip", "route", "show", "default"],
+            out = _run(["ip", "route", "show", "default"],
                                  capture_output=True, text=True).stdout
             m = re.search(r"\bdev (\S+)", out)
             return m.group(1) if m else None
         if platform.system() == "Darwin":
-            out = subprocess.run(["route", "-n", "get", "default"],
+            out = _run(["route", "-n", "get", "default"],
                                  capture_output=True, text=True).stdout
             m = re.search(r"interface:\s*(\S+)", out)
             return m.group(1) if m else None
@@ -144,7 +157,7 @@ def detect_connection() -> str:
     """Return "wifi" or "wired" for the link the default route uses, or ""."""
     try:
         if IS_WINDOWS:
-            out = subprocess.run(["netsh", "wlan", "show", "interfaces"],
+            out = _run(["netsh", "wlan", "show", "interfaces"],
                                  capture_output=True, text=True).stdout
             # GUESS: a connected Wi-Fi adapter means traffic goes over Wi-Fi.
             # Wrong if Ethernet is also plugged in (Windows then prefers it).
@@ -155,7 +168,7 @@ def detect_connection() -> str:
         if not iface:
             return ""
         if platform.system() == "Darwin":
-            out = subprocess.run(["networksetup", "-listallhardwareports"],
+            out = _run(["networksetup", "-listallhardwareports"],
                                  capture_output=True, text=True).stdout
             m = re.search(r"Hardware Port: (.+)\nDevice: " + re.escape(iface)
                           + r"\b", out)
@@ -208,20 +221,20 @@ def parse_speedtest_cli_json(data: dict) -> dict:
 def is_ookla_cli(path: str) -> bool:
     """Both tools can be installed as `speedtest`; tell them apart."""
     try:
-        out = subprocess.run([path, "--version"], capture_output=True,
+        out = _run([path, "--version"], capture_output=True,
                              text=True, timeout=15).stdout
     except (OSError, subprocess.TimeoutExpired):
         return False
     return "Ookla" in out and "speedtest-cli" not in out.lower()
 
 
-def speed_test(server_id: str | None = None) -> dict:
-    ookla = shutil.which("speedtest")
+def speed_test(server_id: str | None = None, binary: str | None = None) -> dict:
+    ookla = binary or shutil.which("speedtest")
     if ookla and is_ookla_cli(ookla):
         cmd = [ookla, "--format=json", "--accept-license", "--accept-gdpr"]
         if server_id:
             cmd += ["--server-id", server_id]
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        proc = _run(cmd, capture_output=True, text=True, timeout=180)
         if proc.returncode != 0:
             raise RuntimeError("ookla speedtest failed: "
                                + (proc.stderr or proc.stdout).strip()[:200])
@@ -232,7 +245,7 @@ def speed_test(server_id: str | None = None) -> dict:
         cmd = [cli, "--json", "--secure"]
         if server_id:
             cmd += ["--server", server_id]
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        proc = _run(cmd, capture_output=True, text=True, timeout=180)
         if proc.returncode != 0:
             raise RuntimeError("speedtest-cli failed: "
                                + (proc.stderr or proc.stdout).strip()[:200])
@@ -300,7 +313,7 @@ def run(args) -> dict | None:
 
     if not args.latency_only:
         try:
-            row.update(speed_test(args.server_id))
+            row.update(speed_test(args.server_id, args.speedtest))
         except Exception as e:  # keep logging even if the speed test breaks
             errors.append(str(e))
 
@@ -329,11 +342,24 @@ def build_parser() -> argparse.ArgumentParser:
                          "doesn't record other networks (e.g. 192.168.86.1)")
     ap.add_argument("--server-id",
                     help="pin a speed test server id for comparable results")
+    ap.add_argument("--speedtest", default=os.environ.get("NETMON_SPEEDTEST"),
+                    help="full path to the speedtest program, if it isn't "
+                         "on PATH")
     ap.add_argument("--quiet", action="store_true", help="don't print the row")
     return ap
 
 
+def redirect_if_windowless(log: Path) -> None:
+    """pythonw.exe (used by the Windows scheduler) has no stdout/stderr."""
+    if sys.stdout is None or sys.stderr is None:
+        log.parent.mkdir(parents=True, exist_ok=True)
+        f = open(log, "a", encoding="utf-8")
+        sys.stdout = sys.stdout or f
+        sys.stderr = sys.stderr or f
+
+
 def main(argv=None) -> int:
+    redirect_if_windowless(ROOT / "data" / "netmon.log")
     args = build_parser().parse_args(argv)
 
     row = run(args)

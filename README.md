@@ -16,7 +16,7 @@ house.
 | `netmon/chart.py` | Builds `data/report.html` from the CSV (no internet or libraries needed to view it) |
 | `deploy/install-cron.sh` | Schedules both on Linux / Raspberry Pi / macOS |
 | `deploy/install-macos.sh` | Same for a Mac, using launchd (catches up after sleep) |
-| `deploy/windows-task.ps1` | Same for Windows Task Scheduler (untested so far) |
+| `deploy/install-windows.ps1` | Same for Windows: Task Scheduler, catches up after sleep, no pop-up windows |
 
 Only Python 3.8+ and the system `ping` command are required. No pip packages.
 
@@ -77,22 +77,39 @@ asleep or away. Three things to know:
   whether the laptop was on Wi-Fi or wired, and the router ping line still
   separates "inside the house" from "Sonic". Plugging into the Nest now and
   then gives a clean baseline.
-* **It only logs at home.** The installers pass `--home-gateway 192.168.86.1`
-  (guess: Nest WiFi's default router address), so runs at a café or office
-  are skipped instead of mixed in. Check yours: on a Mac,
-  `route -n get default | grep gateway`; on Windows, `ipconfig` and look for
-  Default Gateway. If it's different, set `NETMON_HOME_GATEWAY=<that IP>`
-  before installing.
+* **It only logs at home.** Run the installer while you're at home: it notes
+  your router's address and passes it as `--home-gateway`, so runs at a café
+  or office are skipped instead of mixed in. (If it can't detect one it falls
+  back to 192.168.86.1, Nest WiFi's default.)
 * **Use the installer for your system**, because both catch up on a missed
   run after the laptop wakes up:
   * Mac: `./deploy/install-macos.sh`. Clone the repo to your home folder
     (for example `~/Internet`), not Desktop or Documents, which macOS blocks
     for background jobs.
-  * Windows: in PowerShell, `.\deploy\windows-task.ps1` (untested so far).
+  * Windows: see [Windows setup](#windows-setup) below.
 
 The hourly speed test briefly uses the full connection (around 15–30 s), so
 a video call at that moment may stutter, and a ping run that overlaps it will
 show higher latency.
+
+## Windows setup
+
+1. **Python.** If you don't have it, open PowerShell and run
+   `winget install -e --id Python.Python.3.13`, then open a new PowerShell
+   window.
+2. **Get the code.** On the GitHub repo page, choose **Code → Download ZIP**
+   and unzip it somewhere permanent, for example `C:\Users\<you>\Internet`
+   (or `git clone` it there).
+3. **Install, at home.** In PowerShell:
+   ```powershell
+   cd $HOME\Internet
+   powershell -ExecutionPolicy Bypass -File .\deploy\install-windows.ps1
+   ```
+   It finds Python, installs Ookla's Speedtest CLI with winget if needed,
+   notes your home router, creates three scheduled tasks (they run hidden, no
+   pop-up windows), runs a first test and opens the chart.
+4. **Later:** open `data\report.html` to see the chart. To remove it all:
+   `powershell -ExecutionPolicy Bypass -File .\deploy\install-windows.ps1 -Uninstall`
 
 ## Options
 

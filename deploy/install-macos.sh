@@ -12,10 +12,10 @@ set -eu
 DIR=$(cd "$(dirname "$0")/.." && pwd)
 PY=$(command -v python3)
 AGENTS="$HOME/Library/LaunchAgents"
-# GUESS: 192.168.86.1 is the Nest WiFi default router address. Runs are
-# skipped when the laptop is on any other network. Check yours with:
-#   route -n get default | grep gateway
-HOME_GW="${NETMON_HOME_GATEWAY:-192.168.86.1}"
+# Run this at home: it uses the current network's router as "home" and skips
+# runs on any other network. Falls back to 192.168.86.1 (Nest WiFi default).
+DETECTED=$(route -n get default 2>/dev/null | awk '/gateway:/ {print $2}')
+HOME_GW="${NETMON_HOME_GATEWAY:-${DETECTED:-192.168.86.1}}"
 mkdir -p "$AGENTS" "$DIR/data"
 
 job() {  # label interval-seconds args...

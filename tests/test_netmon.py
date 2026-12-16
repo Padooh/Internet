@@ -40,6 +40,10 @@ class PingParsing(unittest.TestCase):
         self.assertAlmostEqual(r["avg"], 2.0)
         self.assertAlmostEqual(r["loss"], 100 / 3)
 
+    def test_windows_german(self):
+        r = netmon.parse_ping_output("Antwort von 1.1.1.1: Bytes=32 Zeit=8ms TTL=57\n", 1)
+        self.assertAlmostEqual(r["avg"], 8.0)
+
     def test_all_lost(self):
         r = netmon.parse_ping_output("Request timed out.\n", 5)
         self.assertIsNone(r["avg"])
