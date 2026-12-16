@@ -228,11 +228,13 @@ search the app's settings for "upload" or "bandwidth".
 | Backup tools (Backblaze, Carbonite, etc.) | Usually under **Settings**, **Performance** or **Throttle** |
 | Phones (iCloud, Google Photos) | No upload cap. Phones on Wi-Fi rarely fill a 900 Mbps upload, so leave them as they are |
 
-Then test: start a big upload (say, copy a large video into OneDrive) and
-run the Waveform test at the same time. Before the cap you should see the
-"Upload Active" jump; after it, the jump during that sync should be much
-smaller. The Waveform test's own upload phase will still show a C, because
-it ignores your app caps. Only an SQM router fixes that.
+Then check it worked: open **Command Prompt**, run `ping -t 1.1.1.1`, and
+watch the `time=` numbers. Start a big upload (for example, copy a large
+video into your OneDrive folder). Without the cap, the times jump from about
+25 ms to well over 100 ms. With the cap, they should stay close to normal.
+Press Ctrl+C to stop. The Waveform test will still grade upload a C, because
+it uploads on its own and ignores your app caps. Only an SQM router changes
+that grade.
 
 ## Sources
 
