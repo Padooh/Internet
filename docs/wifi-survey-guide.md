@@ -7,6 +7,20 @@ into changes. It's written for this home's setup:
 - **Internet:** Sonic Fiber, 1 Gbps Fusion plan. Sonic's fiber box on the wall
   (the ONT) acts as the modem.
 - **Wi-Fi:** Google Nest WiFi Pro mesh, 2 units (Wi-Fi 6E: 2.4, 5 and 6 GHz).
+  - **Router:** living room, front of the house, plugged straight into the ONT.
+  - **Point:** bedroom, about halfway through the house, wireless backhaul.
+
+**For this home, the first things to check (Guess until measured):**
+
+1. Scan right next to the bedroom point. If the router's 5 GHz signal there
+   is about -65 dBm or better, the point is well placed for wireless
+   backhaul. If it's weaker, move the point a little toward the living room.
+2. Scan the rooms at the back of the house. With the router at the front and
+   the point halfway, the back rooms depend entirely on the point's relayed
+   link, so they're the most likely slow spots.
+3. If an Ethernet cable (or coax for MoCA) can reach the bedroom, wiring the
+   point is the biggest upgrade. Once it's wired, you could also move it
+   further back for better coverage there.
 
 Lines marked **Guess** are rules of thumb, not measurements. Correct them as
 you learn more.
