@@ -4,8 +4,12 @@
 confirming against your real setup.
 
 **Your setup (as you told us):** Sonic Fiber 1 Gbps Fusion, Google Nest Wifi
-Pro mesh with two units. Not yet known: whether a Nest unit or a Sonic box is
-doing the routing.
+Pro mesh with two units. The first Nest, in the living room at the front of
+the house, plugs straight into Sonic's fiber box, so it is your **router**.
+The second Nest, in the bedroom about halfway through the house, is a
+**point** linked to the first over Wi-Fi only (no cable between them).
+**(guess)** This assumes Sonic's fiber box is a plain ONT with no router
+built in. Step 2 shows how to confirm it.
 
 ## What bufferbloat is, in one paragraph
 
@@ -79,9 +83,10 @@ A or better on a wired test, because the bottleneck queue is small at that
 speed. Upload is the more common place to see a B or C. If you grade A or A+
 wired, skip to Step 4.
 
-## Step 2: Find out which box is your router
+## Step 2: Confirm which box is your router
 
-You need this before changing anything.
+From what you told us, the living-room Nest is the router. Step 2.2 below
+confirms that Sonic's fiber box isn't also acting as a router.
 
 1. Look at the wall where the fiber comes in. Follow the Ethernet cable out
    of the fiber box (the ONT). Does it go **straight into a Nest Wifi Pro**,
@@ -119,7 +124,8 @@ line speed.
 
 ### Real fixes, from least to most change
 
-1. **If a Sonic router sits in front of the Nest:** check whether it has a
+1. **If a Sonic router sits in front of the Nest** (probably not your case,
+   because your Nest plugs straight into the fiber box): check whether it has a
    "Smart Queue", "SQM", "QoS" or "bandwidth limit" setting. If it does, turn
    it on (settings in "Generic SQM settings" below). Tell us its model and we
    will write exact steps. **(guess)** Most ISP gateways do not have this.
@@ -166,10 +172,14 @@ choose `cake` and `piece_of_cake.qos`, and Save & Apply. Full guide:
 That is a Wi-Fi problem, not bufferbloat on the line. Common fixes for Nest
 Wifi Pro (details in a later guide):
 
-- Connect the two Nest units with an Ethernet cable if you can (Google calls
-  this a wired backhaul). It is the biggest single improvement for mesh.
-- Move the second unit so it is about halfway between the router and the
-  problem area, not in it.
+- Your bedroom Nest links to the living-room Nest over Wi-Fi only, so every
+  device on it shares that wireless link. Connecting the two units with an
+  Ethernet cable (Google calls this a wired backhaul) is the biggest single
+  improvement for a mesh. **(guess)** If you can't run a cable, a pair of
+  MoCA adapters over existing TV coax, or powerline adapters, may do.
+- Your bedroom unit is already about halfway through the house, which is the
+  right idea. If the back of the house is still weak, test with it moved a
+  little closer to the living room, with fewer walls between the two units.
 - Plug fixed devices (TV, desktop, game console) in by Ethernet.
 
 ## Results log
