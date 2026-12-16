@@ -17,15 +17,16 @@ diagnosed and upgrades planned from facts instead of memory.
 
 | Item | Value | Where to find it |
 | --- | --- | --- |
-| Provider | TBD | Bill or account app |
-| Connection type | TBD (cable, fiber, DSL, 5G home, satellite) | Bill, or the cable going into the modem |
-| Plan name | TBD | Bill |
-| Advertised download | TBD Mbps | Bill or ISP website |
-| Advertised upload | TBD Mbps | Bill or ISP website |
+| Provider | Sonic | |
+| Connection type | Fiber | |
+| Plan name | Sonic Fiber 1 Gbps Fusion | |
+| Advertised download | 1,000 Mbps | |
+| Advertised upload | 1,000 Mbps (guess: Sonic fiber is symmetric) | sonic.com/broadband-facts |
 | Monthly cost | TBD | Bill |
-| Data cap | TBD (none, or GB per month) | ISP account page |
+| Data cap | None (guess: Sonic advertises unlimited data) | sonic.com/broadband-facts |
 | Contract end / promo end | TBD | Bill |
 | Static or dynamic IP | Dynamic (guess) | Most home plans are dynamic |
+| Home phone included | Yes (guess: Fusion plans bundle a phone line) | Bill |
 | ISP support number | TBD | Bill |
 
 ### Measured speeds
@@ -41,18 +42,19 @@ home network delivers.
 
 ---
 
-## 2. Modem / gateway
+## 2. Fiber box (ONT) and Sonic gateway
+
+Fiber has no modem. A fiber box (ONT) on a wall converts the fiber to
+Ethernet. Sonic may also have supplied its own router (gateway). If a Sonic
+router sits between the ONT and the Nest, both may be routing ("double NAT"),
+which is worth checking.
 
 | Item | Value |
 | --- | --- |
-| Make and model | TBD (label on the bottom or back) |
-| Owned or rented from ISP | TBD |
-| Monthly rental fee | TBD |
-| Combo modem + router? | TBD |
-| If combo: is its Wi-Fi in use, or in bridge mode? | TBD |
-| DOCSIS / fiber ONT version | TBD (cable: DOCSIS 3.0 or 3.1) |
-| Firmware version | TBD (from the admin page) |
-| Admin page address | 192.168.100.1 for many cable modems (guess) |
+| ONT make and model | TBD (label on the box) |
+| Sonic-supplied router between the ONT and the Nest? | TBD |
+| If yes: make and model, and is its Wi-Fi on? | TBD |
+| If yes: is it in bridge mode, or is the Nest set to bridge? | TBD |
 | Location in the home | TBD |
 
 ---
@@ -61,26 +63,25 @@ home network delivers.
 
 | Item | Value |
 | --- | --- |
-| Make and model | TBD |
-| Wi-Fi standard | TBD (Wi-Fi 5 / 6 / 6E / 7) |
+| Make and model | Google Nest WiFi Pro (guess: the Nest that is plugged into the fiber box is the router) |
+| Wi-Fi standard | Wi-Fi 6E (2.4, 5 and 6 GHz) |
+| Ethernet ports | 2 per unit, 1 Gbps each |
 | Approximate age | TBD |
-| Admin page or app | 192.168.0.1 or 192.168.1.1 (guess), or the maker's app |
+| Admin page or app | Google Home app |
 | Firmware version and auto-update on? | TBD |
 | Network names (SSIDs) | TBD (one name for all bands, or separate 2.4 / 5 GHz names?) |
 | Guest network on? | TBD |
-| Security mode | WPA2 or WPA3 (guess) |
+| Security mode | WPA2 or WPA3 (guess: set in the Google Home app) |
 | Location in the home | TBD (room, floor, inside a cabinet, near the floor?) |
 
 ---
 
 ## 4. Mesh nodes, extenders and access points
 
-Delete this section if there are none.
-
 | # | Make and model | Type (mesh node, extender, access point, powerline) | Room / floor | Connected back by (Wi-Fi, Ethernet, powerline) |
 | --- | --- | --- | --- | --- |
-| 1 | TBD | TBD | TBD | TBD |
-| 2 | TBD | TBD | TBD | TBD |
+| 1 | Google Nest WiFi Pro | Mesh router (guess) | TBD | Ethernet to the fiber box (guess) |
+| 2 | Google Nest WiFi Pro | Mesh point (guess) | TBD | TBD (Wi-Fi or Ethernet) |
 
 ---
 
@@ -153,3 +154,4 @@ page usually shows a client list).
 | Date | Change |
 | --- | --- |
 | 2026-12-16 | First draft of this template. |
+| 2026-12-16 | Added Sonic Fiber 1 Gbps Fusion plan and two-unit Nest WiFi Pro mesh. |
