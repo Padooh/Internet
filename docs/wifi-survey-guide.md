@@ -15,7 +15,7 @@ into changes. It's written for this home's setup:
 1. Scan right next to the bedroom point. If the router's 5 GHz signal there
    is about -65 dBm or better, the point is well placed for wireless
    backhaul. If it's weaker, move the point a little toward the living room.
-2. **Scan the office first.** It's the slowest room and the furthest from
+2. **Scan the office.** It's the slowest room and the furthest from
    the router, and laptops (used anywhere) matter most. Check which unit the
    laptop is connected to there. If the office is past the bedroom point,
    moving the point a little toward the office can help, but only while its
