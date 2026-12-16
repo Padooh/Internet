@@ -105,7 +105,7 @@ nodes sit, and where the trouble spots are.
 
 | Floor | Rooms | Network gear here | Known dead or slow spots |
 | --- | --- | --- | --- |
-| TBD | TBD | TBD | TBD |
+| Main | Living room (front), bedroom (middle), office (back, farthest from router) | Router Nest in living room, point Nest in bedroom | Office: slowest room |
 
 Home size and construction (useful for Wi-Fi planning):
 
@@ -122,7 +122,7 @@ those are the devices to optimize for.
 
 | Device | Owner / user | Wired or Wi-Fi | Usual room | Priority (high / normal / low) | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Work laptop (guess) | TBD | Wi-Fi (guess) | TBD | High (guess) | Video calls |
+| Laptops (all) | TBD | Wi-Fi | Anywhere, including the office | High | Top priority wherever they are |
 | Main TV / streaming box (guess) | TBD | TBD | TBD | Normal (guess) | 4K streaming |
 | Phones | TBD | Wi-Fi | Anywhere | Normal | |
 | Game console | TBD | TBD | TBD | TBD | Latency sensitive |
@@ -148,7 +148,7 @@ page usually shows a client list).
 
 | Problem | Where | When | Since | Notes |
 | --- | --- | --- | --- | --- |
-| TBD | | | | |
+| Slowest internet | Office (farthest room from router) | TBD | TBD | Likely beyond good range of the Wi-Fi-only bedroom point |
 
 ---
 
@@ -158,4 +158,5 @@ page usually shows a client list).
 | --- | --- |
 | 2026-12-16 | First draft of this template. |
 | 2026-12-16 | Added Sonic Fiber 1 Gbps Fusion plan and two-unit Nest WiFi Pro mesh. |
+| 2026-12-16 | Laptops are the priority devices; office is the slowest room. |
 | 2026-12-16 | Confirmed Nest placement: router in living room on the fiber box, point in bedroom over Wi-Fi. |
