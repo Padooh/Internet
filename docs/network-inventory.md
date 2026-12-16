@@ -52,10 +52,8 @@ which is worth checking.
 | Item | Value |
 | --- | --- |
 | ONT make and model | TBD (label on the box) |
-| Sonic-supplied router between the ONT and the Nest? | TBD |
-| If yes: make and model, and is its Wi-Fi on? | TBD |
-| If yes: is it in bridge mode, or is the Nest set to bridge? | TBD |
-| Location in the home | TBD |
+| Sonic-supplied router between the ONT and the Nest? | No. The router Nest plugs straight into the fiber box, so no double NAT. |
+| Location in the home | Living room, front of the house |
 
 ---
 
@@ -63,7 +61,7 @@ which is worth checking.
 
 | Item | Value |
 | --- | --- |
-| Make and model | Google Nest WiFi Pro (guess: the Nest that is plugged into the fiber box is the router) |
+| Make and model | Google Nest WiFi Pro (the living room unit, plugged into the fiber box) |
 | Wi-Fi standard | Wi-Fi 6E (2.4, 5 and 6 GHz) |
 | Ethernet ports | 2 per unit, 1 Gbps each |
 | Approximate age | TBD |
@@ -72,7 +70,7 @@ which is worth checking.
 | Network names (SSIDs) | TBD (one name for all bands, or separate 2.4 / 5 GHz names?) |
 | Guest network on? | TBD |
 | Security mode | WPA2 or WPA3 (guess: set in the Google Home app) |
-| Location in the home | TBD (room, floor, inside a cabinet, near the floor?) |
+| Location in the home | Living room, front of the house. Shelf height and whether it is enclosed: TBD |
 
 ---
 
@@ -80,8 +78,13 @@ which is worth checking.
 
 | # | Make and model | Type (mesh node, extender, access point, powerline) | Room / floor | Connected back by (Wi-Fi, Ethernet, powerline) |
 | --- | --- | --- | --- | --- |
-| 1 | Google Nest WiFi Pro | Mesh router (guess) | TBD | Ethernet to the fiber box (guess) |
-| 2 | Google Nest WiFi Pro | Mesh point (guess) | TBD | TBD (Wi-Fi or Ethernet) |
+| 1 | Google Nest WiFi Pro | Mesh router | Living room, front of house | Ethernet to the fiber box |
+| 2 | Google Nest WiFi Pro | Mesh point | Bedroom, about halfway back | Wi-Fi only |
+
+Note: a Wi-Fi-only point shares its radio between talking to devices and
+talking back to the router, so devices near it get less than the full
+1 Gbps. Wiring it with Ethernet, if practical, is the biggest likely upgrade.
+Rooms past the bedroom (back of the house) are the likely weak spots.
 
 ---
 
@@ -155,3 +158,4 @@ page usually shows a client list).
 | --- | --- |
 | 2026-12-16 | First draft of this template. |
 | 2026-12-16 | Added Sonic Fiber 1 Gbps Fusion plan and two-unit Nest WiFi Pro mesh. |
+| 2026-12-16 | Confirmed Nest placement: router in living room on the fiber box, point in bedroom over Wi-Fi. |
