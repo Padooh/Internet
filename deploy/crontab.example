@@ -1,0 +1,13 @@
+# Home internet monitor schedule. Install with:  crontab -e   and paste these
+# lines, changing /home/pi/Internet to wherever you cloned the repo.
+#
+# GUESS: every 5 minutes for ping/loss, a full speed test every hour at :02
+# (offset so it doesn't overlap the :00 ping run). On 1 Gbps fiber each speed
+# test moves ~1-2 GB, so hourly is ~25-50 GB/day. Sonic has no data cap; change
+# "2 * * * *" to "2 */3 * * *" for every 3 hours to keep it lighter.
+# Plan lines on the chart assume Sonic Fiber 1 Gbps (1000/1000).
+
+*/5 * * * *  cd /home/pi/Internet && /usr/bin/python3 netmon/netmon.py --latency-only --quiet >> data/netmon.log 2>&1
+2 * * * *    cd /home/pi/Internet && /usr/bin/python3 netmon/netmon.py --quiet >> data/netmon.log 2>&1
+# Rebuild the chart every 15 minutes.
+*/15 * * * * cd /home/pi/Internet && /usr/bin/python3 netmon/chart.py --plan-down 1000 --plan-up 1000 >> data/netmon.log 2>&1

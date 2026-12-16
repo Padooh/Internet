@@ -1,0 +1,109 @@
+# Home internet monitor
+
+A small script for a Raspberry Pi or any always-on computer that logs your
+internet's **download, upload, ping, jitter and packet loss** to a CSV file,
+and turns the log into a chart you can open in a browser.
+
+It also pings your **router**, so you can tell a slow ISP apart from a slow
+Wi-Fi or home network: if both lines rise together, the problem is inside the
+house.
+
+## What you get
+
+| File | What it does |
+|---|---|
+| `netmon/netmon.py` | Runs one measurement and appends a row to `data/results.csv` |
+| `netmon/chart.py` | Builds `data/report.html` from the CSV (no internet or libraries needed to view it) |
+| `deploy/install-cron.sh` | Schedules both on Linux / Raspberry Pi / macOS |
+| `deploy/windows-task.ps1` | Same for Windows Task Scheduler (untested so far) |
+
+Only Python 3.8+ and the system `ping` command are required. No pip packages.
+
+## Setup on a Raspberry Pi
+
+1. **Plug the Pi into the Nest router with a cable if you can.** A Pi on
+   Wi-Fi measures the Pi's Wi-Fi as much as your internet. (Either is useful,
+   but know which one you're measuring.)
+
+   **Which Pi:** the plan is 1 Gbps fiber, so use a **Raspberry Pi 4 or 5**
+   (gigabit Ethernet). A Pi 3B+ tops out around 300 Mbps and would make the
+   line look slower than it is. The same goes for an older PC with a
+   100 Mbps port or a USB 2 Ethernet adapter.
+2. Clone the repo:
+   ```sh
+   git clone https://github.com/Padooh/Internet.git ~/Internet
+   cd ~/Internet
+   ```
+3. Install a speed test tool. Ookla's official CLI is preferred (it's the
+   same engine as speedtest.net and also reports packet loss). Follow the
+   Linux steps at <https://www.speedtest.net/apps/cli>, which on Raspberry Pi
+   OS are typically:
+   ```sh
+   sudo apt-get install curl
+   curl -s https://packagecloud.io/install/repositories/ookla/speedtest-cli/script.deb.sh | sudo bash
+   sudo apt-get install speedtest
+   ```
+   Fallback: `sudo apt install speedtest-cli` (the older community tool).
+   The script picks whichever is installed. Prefer Ookla on a gigabit line:
+   the community tool often under-reports speeds above a few hundred Mbps.
+4. Try one run by hand:
+   ```sh
+   python3 netmon/netmon.py
+   python3 netmon/chart.py
+   ```
+5. Turn on the schedule:
+   ```sh
+   ./deploy/install-cron.sh
+   ```
+   Default: ping and packet loss every 5 minutes, a full speed test every hour,
+   chart rebuilt every 15 minutes with the Sonic 1 Gbps plan (1000 down,
+   1000 up) drawn as reference lines. Edit the lines with `crontab -e` to
+   change it.
+
+To view the chart, copy `data/report.html` to your laptop, or serve it from
+the Pi and open `http://<pi-address>:8000/report.html` on any device at home:
+```sh
+cd ~/Internet/data && python3 -m http.server 8000
+```
+
+## Options
+
+```
+netmon.py [--latency-only] [--target 1.1.1.1] [--count 20]
+          [--gateway 192.168.1.1 | --no-gateway] [--server-id ID] [--csv PATH]
+chart.py  [--csv PATH] [--out PATH] [--plan-down 500] [--plan-up 50]
+```
+
+* `--plan-down` / `--plan-up` draw your plan's advertised speeds on the chart.
+* `--server-id` pins the speed test to one server so results are comparable
+  over time (`speedtest -L` lists nearby servers).
+
+## The CSV
+
+One row per run. `kind` is `latency` (ping only) or `full` (ping plus speed
+test); speed columns are blank on latency rows. Times are UTC. Failed
+measurements leave the value blank and explain why in `error`, so outages
+show up in the log instead of silently missing.
+
+`data/` is git-ignored: measurements stay on the device.
+
+## Guesses to revisit
+
+These defaults are guesses until we know more about your setup:
+
+* **Ping target `1.1.1.1`.** Any reliable host works; some people also add
+  their ISP's DNS server.
+* **Hourly speed tests.** On gigabit each test moves roughly 1–2 GB, so
+  about 25–50 GB a day. Sonic advertises no data cap, so this should be fine;
+  drop to every 3 hours if you'd rather keep it light.
+* **Plan speed 1000/1000 Mbps** (from the network inventory; upload is
+  marked as a guess there). Change `--plan-down` / `--plan-up` in the cron
+  line if it's different.
+* **20 pings per run.** Enough to see loss of about 5% and up in one run;
+  rare loss shows up in the averages over a day.
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests
+```

@@ -1,0 +1,4 @@
+# Measurements stay on the device that collects them.
+data/*
+!data/.gitkeep
+__pycache__/
