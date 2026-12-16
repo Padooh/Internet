@@ -113,7 +113,7 @@ td.err { color: var(--warn); white-space: normal; }
   </section>
   <section class="panel" id="p-ping">
     <h2>Ping</h2>
-    <div class="hint">Milliseconds, lower is better. If the router line rises too, the slowdown is inside the house (Wi-Fi or the Pi's own link).</div>
+    <div class="hint">Milliseconds, lower is better. If the router line rises too, the slowdown is inside the house (Wi-Fi, or this computer's own connection).</div>
     <div class="legend"></div><div class="chart"></div>
   </section>
   <section class="panel" id="p-loss">
@@ -138,7 +138,8 @@ const PANELS = {
   speed: { el: "p-speed", unit: "Mbps", digits: 0, series: [
     { key: "download_mbps", label: "Download", color: "--series-1" },
     { key: "upload_mbps",   label: "Upload",   color: "--series-2" } ],
-    refs: [ PLAN.down && { value: PLAN.down, label: "Plan down" },
+    refs: PLAN.down && PLAN.down === PLAN.up ? [{ value: PLAN.down, label: "Plan" }] :
+          [ PLAN.down && { value: PLAN.down, label: "Plan down" },
             PLAN.up   && { value: PLAN.up,   label: "Plan up" } ].filter(Boolean) },
   ping: { el: "p-ping", unit: "ms", digits: 1, series: [
     { key: "ping_ms",         label: "Internet", color: "--series-1" },
@@ -168,10 +169,10 @@ function inRange() {
 }
 
 function niceStep(v) {
-  // Step for 4 gridlines, from 1, 1.5, 2, 2.5, 5 x 10^n so labels stay round.
+  // Step for 4 gridlines, from 1, 1.5, 2, 2.5, 3, 5 x 10^n so labels stay round.
   if (!(v > 0)) return 0.25;
   const p = Math.pow(10, Math.floor(Math.log10(v)));
-  for (const m of [1, 1.5, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+  for (const m of [1, 1.5, 2, 2.5, 3, 5, 10]) if (m * p >= v) return m * p;
   return 10 * p;
 }
 
@@ -325,7 +326,7 @@ function drawTable(data) {
 function render() {
   document.querySelectorAll("#range button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.h === rangeHours)));
   const data = inRange();
-  document.getElementById("lastRun").textContent = rows.length ? `Last test ${fmtTime(rows[rows.length - 1].ts)} · ${rows.length} runs logged` : "No data yet";
+  document.getElementById("lastRun").textContent = rows.length ? `Last test ${fmtTime(rows[rows.length - 1].ts)} · ${rows.length} ${rows.length === 1 ? "run" : "runs"} logged` : "No data yet";
   drawTiles(data);
   Object.keys(PANELS).forEach(k => drawPanel(k, data));
   document.getElementById("tablePanel").hidden = !showTable;
