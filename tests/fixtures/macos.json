@@ -1,0 +1,7 @@
+{"SPAirPortDataType":[{"spairport_airport_interfaces":[{"_name":"en0",
+ "spairport_current_network_information":{"_name":"HomeNet","spairport_network_channel":"149 (5GHz, 80MHz)","spairport_security_mode":"spairport_security_mode_wpa2_personal","spairport_signal_noise":"-74 dBm / -92 dBm"},
+ "spairport_airport_other_local_wireless_networks":[
+  {"_name":"Neighbor-A","spairport_network_channel":"11 (2GHz, 20MHz)","spairport_signal_noise":"-60 dBm / 0 dBm"},
+  {"_name":"Neighbor-B","spairport_network_channel":"157 (5GHz, 80MHz)","spairport_signal_noise":"-58 dBm / 0 dBm"},
+  {"_name":"Neighbor-C","spairport_network_channel":"5 (6GHz, 160MHz)","spairport_signal_noise":"-80 dBm / 0 dBm"}
+ ]}]}]}

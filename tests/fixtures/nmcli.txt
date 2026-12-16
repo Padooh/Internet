@@ -1,0 +1,7 @@
+*:HomeNet:AA\:BB\:CC\:00\:00\:02:44:5220 MHz:55:WPA2
+ :HomeNet:AA\:BB\:CC\:00\:00\:01:6:2437 MHz:80:WPA2
+ :HomeNet:AA\:BB\:CC\:00\:01\:02:149:5745 MHz:40:WPA2
+ :HomeNet:AA\:BB\:CC\:00\:02\:02:149:5745 MHz:30:WPA2
+ :Neighbor\:Colon:11\:22\:33\:44\:55\:66:6:2437 MHz:90:WPA2
+ :Neighbor-5:11\:22\:33\:44\:55\:67:36:5180 MHz:85:WPA2 WPA3
+ :Neighbor-6E:44\:55\:66\:77\:88\:99:37:6135 MHz:30:WPA3
