@@ -18,9 +18,13 @@ into changes. It's written for this home's setup:
 2. Scan the rooms at the back of the house. With the router at the front and
    the point halfway, the back rooms depend entirely on the point's relayed
    link, so they're the most likely slow spots.
-3. If an Ethernet cable (or coax for MoCA) can reach the bedroom, wiring the
-   point is the biggest upgrade. Once it's wired, you could also move it
-   further back for better coverage there.
+3. There's no known Ethernet jack or coax outlet near the bedroom, so the
+   point stays wireless for now. Get the most from that by keeping both
+   units up high and in the open, with as few walls as possible on the line
+   between them. If you ever want a wire, a flat Ethernet cable run along
+   the baseboards works, and powerline adapters are a no-drilling option
+   (**Guess:** powerline speed varies a lot with house wiring, so test it
+   before keeping it).
 
 Lines marked **Guess** are rules of thumb, not measurements. Correct them as
 you learn more.
