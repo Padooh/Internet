@@ -22,6 +22,7 @@ TEMPLATE = Path(__file__).resolve().parent / "report_template.html"
 NUMERIC = [
     "ping_ms", "jitter_ms", "packet_loss_pct", "gateway_ping_ms",
     "gateway_loss_pct", "download_mbps", "upload_mbps",
+    "wifi_signal_pct", "wifi_rate_mbps",
 ]
 
 
@@ -40,6 +41,8 @@ def load_rows(path: Path) -> list[dict]:
                     out[k] = None
             out["error"] = r.get("error", "")
             out["conn"] = r.get("connection", "")
+            out["band"] = r.get("wifi_band", "")
+            out["bssid"] = r.get("wifi_bssid", "")
             rows.append(out)
     rows.sort(key=lambda r: r["t"])
     return rows

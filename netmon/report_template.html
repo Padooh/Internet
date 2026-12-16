@@ -80,7 +80,7 @@ svg text.end-label { fill: var(--text-primary); font-size: 12px; }
 .tip .v { margin-left: auto; font-variant-numeric: tabular-nums; padding-left: 12px; }
 .empty { color: var(--text-secondary); padding: 32px 0; text-align: center; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
-th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--grid); }
+th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
 th:first-child, td:first-child, td.err { text-align: left; }
 th { color: var(--text-secondary); font-weight: 500; position: sticky; top: 0; background: var(--surface-1); }
 td.err { color: var(--warn); white-space: normal; }
@@ -286,7 +286,7 @@ function drawPanel(name, data) {
       if (r[s.key] == null) { dots[i].setAttribute("visibility", "hidden"); return; }
       dots[i].setAttribute("cx", cx); dots[i].setAttribute("cy", y(r[s.key])); dots[i].setAttribute("visibility", "visible");
     });
-    tip.innerHTML = `<div style="margin-bottom:4px;color:var(--text-secondary)">${fmtTime(r.ts)}${r.conn ? " · " + (r.conn === "wifi" ? "Wi-Fi" : "wired") : ""}</div>` +
+    tip.innerHTML = `<div style="margin-bottom:4px;color:var(--text-secondary)">${fmtTime(r.ts)}${r.conn ? " · " + (r.conn === "wifi" ? "Wi-Fi" + (r.wifi_signal_pct != null ? ", signal " + r.wifi_signal_pct + "%" : "") : "wired") : ""}</div>` +
       cfg.series.map(s => `<div class="row"><span class="sw" style="background:var(${s.color})"></span>${s.label}<span class="v">${fmtNum(r[s.key], cfg.digits)} ${cfg.unit}</span></div>`).join("") +
       (r.error ? `<div style="color:var(--warn);margin-top:4px;max-width:260px;white-space:normal">${r.error.replace(/</g, "&lt;")}</div>` : "");
     tip.style.display = "block";
@@ -317,9 +317,11 @@ function drawTiles(data) {
 
 function drawTable(data) {
   const cols = [["t", "Time"], ["download_mbps", "Down Mbps"], ["upload_mbps", "Up Mbps"], ["ping_ms", "Ping ms"], ["jitter_ms", "Jitter ms"],
-                ["packet_loss_pct", "Loss %"], ["gateway_ping_ms", "Router ms"], ["gateway_loss_pct", "Router loss %"], ["conn", "Link"], ["error", "Error"]];
+                ["packet_loss_pct", "Loss %"], ["gateway_ping_ms", "Router ms"], ["gateway_loss_pct", "Router loss %"], ["conn", "Link"], ["wifi_signal_pct", "Signal %"], ["wifi_rate_mbps", "Wi-Fi rate"], ["band", "Band"], ["bssid", "Access point"], ["error", "Error"]];
   const body = [...data].reverse().map(r => "<tr>" + cols.map(([k]) =>
-    k === "t" ? `<td>${fmtTime(r.ts)}</td>` : k === "conn" ? `<td>${r.conn === "wifi" ? "Wi-Fi" : r.conn === "wired" ? "Wired" : "–"}</td>` : k === "error" ? `<td class="err">${(r.error || "").replace(/</g, "&lt;")}</td>` : `<td>${fmtNum(r[k], k.endsWith("mbps") ? 0 : 1)}</td>`).join("") + "</tr>").join("");
+    k === "t" ? `<td>${fmtTime(r.ts)}</td>` : k === "conn" ? `<td>${r.conn === "wifi" ? "Wi-Fi" : r.conn === "wired" ? "Wired" : "–"}</td>` :
+    k === "band" || k === "bssid" ? `<td>${(r[k] || "–").replace(/</g, "&lt;")}</td>` :
+    k === "wifi_signal_pct" || k === "wifi_rate_mbps" ? `<td>${fmtNum(r[k], 0)}</td>` : k === "error" ? `<td class="err">${(r.error || "").replace(/</g, "&lt;")}</td>` : `<td>${fmtNum(r[k], k.endsWith("mbps") ? 0 : 1)}</td>`).join("") + "</tr>").join("");
   document.getElementById("table").innerHTML = `<table><thead><tr>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
 }
 

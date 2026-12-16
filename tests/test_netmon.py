@@ -74,6 +74,36 @@ class SpeedParsing(unittest.TestCase):
         self.assertEqual(r["isp"], "ExampleNet")
 
 
+NETSH = """
+There is 1 interface on the system:
+
+    Name                   : Wi-Fi
+    Description            : Intel(R) Wi-Fi 6E AX211 160MHz
+    State                  : connected
+    SSID                   : Home
+    AP BSSID               : 1a:2b:3c:4d:5e:6f
+    Band                   : 5 GHz
+    Channel                : 149
+    Radio type             : 802.11ax
+    Receive rate (Mbps)    : 864.8
+    Transmit rate (Mbps)   : 720.5
+    Signal                 : 71%
+"""
+
+
+class WifiDetails(unittest.TestCase):
+    def test_netsh(self):
+        r = netmon.parse_netsh_wlan(NETSH)
+        self.assertEqual(r["wifi_signal_pct"], 71)
+        self.assertEqual(r["wifi_rate_mbps"], 864.8)
+        self.assertEqual(r["wifi_band"], "5 GHz")
+        self.assertEqual(r["wifi_channel"], "149")
+        self.assertEqual(r["wifi_bssid"], "1a:2b:3c:4d:5e:6f")
+
+    def test_disconnected(self):
+        self.assertEqual(netmon.parse_netsh_wlan("    State : disconnected\n"), {})
+
+
 class HomeNetwork(unittest.TestCase):
     def setUp(self):
         self._saved = (netmon.detect_gateway, netmon.detect_connection,
@@ -101,6 +131,20 @@ class HomeNetwork(unittest.TestCase):
 
 
 class CsvRoundTrip(unittest.TestCase):
+    def test_upgrades_old_header(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "r.csv"
+            p.write_text("timestamp_utc,kind,ping_ms,download_mbps\n"
+                         "2026-01-01T00:00:00+00:00,full,10.00,342.00\n")
+            netmon.append_row(p, {"timestamp_utc": "2026-01-01T01:00:00+00:00",
+                                  "kind": "latency", "ping_ms": 9.0,
+                                  "wifi_signal_pct": 70})
+            with open(p) as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(list(rows[0].keys()), netmon.COLUMNS)
+            self.assertEqual(rows[0]["download_mbps"], "342.00")
+            self.assertEqual(rows[1]["wifi_signal_pct"], "70")
+
     def test_append_and_chart(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "r.csv"

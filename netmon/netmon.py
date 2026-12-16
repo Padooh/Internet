@@ -43,6 +43,11 @@ COLUMNS = [
     "jitter_ms",          # mean difference between consecutive pings
     "packet_loss_pct",    # to ping_target
     "connection",         # "wifi" or "wired" (best effort; blank if unknown)
+    "wifi_signal_pct",    # Windows only for now: Wi-Fi signal strength
+    "wifi_rate_mbps",     # Wi-Fi link rate (receive), a ceiling on speed
+    "wifi_band",          # e.g. "5 GHz"
+    "wifi_channel",
+    "wifi_bssid",         # which Nest unit / radio the laptop joined
     "gateway",            # your router's IP (auto-detected)
     "gateway_ping_ms",    # if this is high too, the problem is inside the house
     "gateway_loss_pct",
@@ -151,6 +156,42 @@ def default_interface() -> str | None:
     except OSError:
         pass
     return None
+
+
+def parse_netsh_wlan(out: str) -> dict:
+    """Pull link details out of `netsh wlan show interfaces` (English)."""
+    def field(pattern):
+        m = re.search(r"^\s*" + pattern + r"\s*:\s*(.+?)\s*$", out, re.I | re.M)
+        return m.group(1) if m else None
+
+    if not re.search(r"^\s*State\s*:\s*connected", out, re.I | re.M):
+        return {}
+    info = {"connection": "wifi"}
+    sig = field("Signal")
+    if sig and sig.rstrip("%").isdigit():
+        info["wifi_signal_pct"] = int(sig.rstrip("%"))
+    rate = field(r"Receive rate \(Mbps\)")
+    if rate:
+        try:
+            info["wifi_rate_mbps"] = float(rate)
+        except ValueError:
+            pass
+    info["wifi_band"] = field("Band")
+    info["wifi_channel"] = field("Channel")
+    info["wifi_bssid"] = field(r"(?:AP )?BSSID")
+    return {k: v for k, v in info.items() if v is not None}
+
+
+def detect_wifi_details() -> dict:
+    """Wi-Fi link details on Windows; {} elsewhere or when not on Wi-Fi."""
+    if not IS_WINDOWS:
+        return {}
+    try:
+        out = _run(["netsh", "wlan", "show", "interfaces"],
+                   capture_output=True, text=True).stdout
+    except OSError:
+        return {}
+    return parse_netsh_wlan(out)
 
 
 def detect_connection() -> str:
@@ -265,8 +306,28 @@ def fmt(v):
     return v
 
 
+def upgrade_columns(path: Path) -> None:
+    """If an older version wrote the CSV with different columns, rewrite it
+    with the current ones so new rows line up (old values are kept)."""
+    if not path.exists() or path.stat().st_size == 0:
+        return
+    with open(path, newline="", encoding="utf-8") as f:
+        header = next(csv.reader(f), [])
+    if header == COLUMNS:
+        return
+    with open(path, newline="", encoding="utf-8") as f:
+        old = list(csv.DictReader(f))
+    tmp = path.with_suffix(".tmp")
+    with open(tmp, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(old)
+    os.replace(tmp, path)
+
+
 def append_row(path: Path, row: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    upgrade_columns(path)
     new_file = not path.exists() or path.stat().st_size == 0
     with open(path, "a", newline="", encoding="utf-8") as f:
         try:  # avoid interleaved writes if two runs overlap (Linux/macOS)
@@ -294,6 +355,8 @@ def run(args) -> dict | None:
         # Laptop is on another network (or offline): don't mix that in.
         return None
     row["connection"] = detect_connection()
+    if row["connection"] == "wifi":
+        row.update(detect_wifi_details())
 
     try:
         p = ping(args.target, args.count)
