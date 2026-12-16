@@ -212,6 +212,28 @@ video uploads). The office Wi-Fi also varies a lot between runs.
    (eero, or UniFi with Smart Queues). This avoids double NAT but replaces
    both units.
 
+## Capping uploads in common apps (the free fix)
+
+Set each app to about **200 Mbps (25,000 KB/s)** or less. That is still
+fast, and it leaves plenty of upload room so nothing else queues up.
+**(guess)** Menu names change between versions. If one doesn't match,
+search the app's settings for "upload" or "bandwidth".
+
+| App | Where the setting is |
+| --- | --- |
+| OneDrive (Windows) | Taskbar cloud icon, gear, **Settings**, **Sync and backup**, **Advanced settings**, **Upload rate**, then **Limit to** a value in KB/s |
+| Google Drive for desktop | Taskbar Drive icon, gear, **Preferences**, gear, **Bandwidth settings**, **Upload rate** |
+| Dropbox | Taskbar Dropbox icon, your avatar, **Preferences**, **Bandwidth** (or **Network**), **Upload rate**, **Limit to** |
+| Windows Update | **Settings**, **Windows Update**, **Advanced options**, **Delivery Optimization**: turn off "Allow downloads from other devices", or under **Advanced options** cap the upload limits |
+| Backup tools (Backblaze, Carbonite, etc.) | Usually under **Settings**, **Performance** or **Throttle** |
+| Phones (iCloud, Google Photos) | No upload cap. Phones on Wi-Fi rarely fill a 900 Mbps upload, so leave them as they are |
+
+Then test: start a big upload (say, copy a large video into OneDrive) and
+run the Waveform test at the same time. Before the cap you should see the
+"Upload Active" jump; after it, the jump during that sync should be much
+smaller. The Waveform test's own upload phase will still show a C, because
+it ignores your app caps. Only an SQM router fixes that.
+
 ## Sources
 
 - Google: [Bridge mode](https://support.google.com/googlehome/answer/6240987),
